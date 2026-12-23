@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Mis ventas</title>
+<meta name="claude:search" content="Control sencillo de reventa de ropa. Se apunta cada prenda, se marca como vendida y se ven las ganancias de cada mes en un gráfico. Diseño claro.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}body{margin:0;background:#e3ecf7;color:#16304f;font:15px/1.5 system-ui,sans-serif}
+main{width:100%;padding:20px 2vw}@media(min-width:900px){main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;align-items:start}main>h1,main>.g,main>#chart,main>p,main>small{grid-column:1/-1}}h1{margin:0 0 14px}h2{font-size:17px;margin:0 0 10px}
+.c{background:#f4f8fd;border:1px solid #c3d4ea;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px #0001}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.g .c{margin:0}b{font-size:22px;display:block}small{color:#667}
+input,button,select{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid #c3d4ea;background:#fff;color:inherit;min-width:0}
+button{cursor:pointer}.p{background:var(--ac);border-color:var(--ac);color:#fff}
+form{display:flex;gap:8px;flex-wrap:wrap}form input{flex:1 1 130px}
+svg{width:100%;display:block;font-size:10px;fill:#17212b}table{width:100%;border-collapse:collapse}td,th{text-align:right;padding:6px 3px;border-top:1px solid #edf0f2}td:first-child,th:first-child{text-align:left}
+.it{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid #edf0f2}.it span{flex:1 1 180px}.it input{width:120px}
+.leg{display:flex;gap:6px;margin:8px 0}.leg button{flex:1;background:#1c3354;color:#e8eef6;padding:6px;font-size:12px}.leg strong{display:block;font-size:15px}
+.uv-card{padding:1rem;background-color:#eaf1fb;box-shadow:0 1px 4px #0001;border:1px solid #c3d4ea;max-width:320px;width:fit-content;min-width:240px;justify-self:start;font-family:Inter,system-ui,sans-serif;line-height:1.5;border-radius:20px;margin:0 0 24px;grid-column:1/-1}
+.uv-card svg{width:20px;display:inline;fill:currentColor}
+.uv-title{display:flex;align-items:center}
+.uv-title span{box-sizing:content-box;position:relative;padding:.5rem;background-color:var(--ac);width:1.5rem;height:1.5rem;border-radius:9999px}
+.uv-title span svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;height:1rem}
+.uv-title-text{margin-left:.5rem;color:#374151;font-size:18px}
+.uv-percent{margin-left:.5rem;color:var(--ac);font-weight:600;display:flex}
+.uv-data{display:flex;flex-direction:column;justify-content:flex-start}
+.uv-data p{margin:1rem 0;color:#1f2937;font-size:2.25rem;line-height:2.5rem;font-weight:700;text-align:left}
+.uv-range{position:relative;background-color:#cbd5e1;width:100%;height:.5rem;border-radius:.25rem}
+.uv-fill{position:absolute;top:0;left:0;background-color:var(--ac);width:0;height:100%;border-radius:.25rem}
+/* From Uiverse.io by Allyhere - https://uiverse.io/Allyhere/strong-pug-22
+MIT License, Copyright (c) Allyhere (Camilo Micheletto ) */
+.sg-btn{background:var(--ac);border-color:var(--ac);color:#fff;min-width:110px;font-weight:600;transition:.2s}
+.sg-btn:hover{background:#2b548c}
+main{display:flex;flex-direction:column;width:100%;max-width:none;margin:0;padding:10px}
+main>.uv-card{order:1;width:auto;max-width:none;margin:0 0 8px}main>.c:has(#goal){order:2}main>#sum{order:3}main>p:has(#range){order:4}main>#chart{order:5}main>.c:has(#tab){order:6}main>.c:has(#calc){order:7}main>.c:has(#add){order:8}main>.c:has(#list){order:9}main>#mode{order:10}
+main>.c,main>#sum,main>p{margin:0 0 8px}#sum{gap:8px}main>h1{margin-bottom:8px}main .c p{margin:8px 0}
+@media(min-width:900px){main{display:flex;align-items:stretch}}
+.ph{position:relative;width:84px;height:84px;flex:none;border:1px solid #c3d4ea;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff;color:#64748b;font-size:13px;cursor:pointer}.ph img{width:100%;height:100%;object-fit:cover}.it .ph input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.ed{border:0;border-radius:16px;padding:14px;width:min(320px,94vw)}.ed::backdrop{background:#0008}.ed canvas{width:100%;border:1px solid #c3d4ea;border-radius:10px;touch-action:none;cursor:move}.ed label,.ed input{display:block;width:100%}.ed div{display:flex;gap:8px;margin-top:8px}.ed div button{flex:1}
+.ed{background:#fff;color:#16304f}.ed button{background:#e8eef5;color:#16304f;border-color:#94a3b8}.ed button.p{background:var(--ac);color:#fff}.ed b{margin-bottom:8px}button.ph{padding:0}.ch{border:1px solid #c3d4ea;background:#fff;border-radius:10px;padding:9px 12px;cursor:pointer}
+body{font-family:Inter,system-ui,sans-serif;background:#eef3fa;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}main{padding:16px}
+main .c,.uv-card{border:1px solid #d6e2f1;border-radius:12px;box-shadow:0 1px 2px #16304f0f}main #chart{border:0}
+main h2{font-size:15px;font-weight:600;padding-bottom:10px;border-bottom:1px solid #e3ecf7;margin-bottom:12px}
+main #sum{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}main #sum .c{box-shadow:none;padding:12px 14px}main #sum b{font-size:20px;font-weight:600}main #sum small{font-size:12px;font-weight:400}
+main input,main select,main button,main .ch{border-radius:8px;font-size:14px}main button,.ch{font-weight:600}main button:hover,.ch:hover{filter:brightness(.95)}main :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main th{font-size:13px;color:#5b7090;font-weight:600}main td,main th{padding:9px 6px}tbody tr:hover{background:#eaf1fb}
+main .it{padding:12px 0;border-color:#e3ecf7}.it span{font-weight:600}.it span small{font-weight:400}
+#bar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:5}
+.uc-inp{position:absolute;opacity:0;width:1px;height:1px}.uc-wrap{font-weight:500;color:#fff;background:var(--ac);padding:3px 15px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;height:2.5rem;width:fit-content;position:relative;cursor:pointer}.uc-inp:focus-visible~.uc-bar{outline:2px solid #fff}
+.uc-menu{background:#fff;color:var(--ac);border-radius:10px;position:absolute;width:150px;left:-100px;top:130%;overflow:hidden;clip-path:inset(0 0 0 0 round 10px);transition:all .4s;box-shadow:0 8px 24px #16304f22}
+#bar .uc-item{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:inherit;background:none;border:0;padding:8px 10px;position:relative;transform:translateY(30px);opacity:0;cursor:pointer;transition:background-color .2s}
+.uc-item::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);height:1px;background:#0000004d;width:95%}#bar .uc-item:hover{background:#dfe9f7}#lang{width:100%;font:inherit;color:inherit;background:transparent;border:0}
+.uc-inp:checked~.uc-menu{clip-path:inset(10% 50% 90% 50% round 10px);visibility:hidden}#bar .uc-inp:not(:checked)~.uc-menu .uc-item{transform:translateY(0);opacity:1}
+#bar .uc-inp:not(:checked)~.uc-menu .uc-item:nth-child(1){transition:transform .4s 0.40s,opacity .4s 0.40s}#bar .uc-inp:not(:checked)~.uc-menu .uc-item:nth-child(2){transition:transform .4s 0.55s,opacity .4s 0.55s}#bar .uc-inp:not(:checked)~.uc-menu .uc-item:nth-child(3){transition:transform .4s 0.70s,opacity .4s 0.70s}#bar .uc-inp:not(:checked)~.uc-menu .uc-item:nth-child(4){transition:transform .4s 0.85s,opacity .4s 0.85s}#bar .uc-inp:not(:checked)~.uc-menu .uc-item:nth-child(5){transition:transform .4s 1.00s,opacity .4s 1.00s}
+.uc-bar{display:flex;height:50%;width:20px;flex-direction:column;gap:3px}.uc-line{display:block;width:100%;height:3px;border-radius:50px;background:#fff;transition:all .4s;position:relative}
+.uc-inp:not(:checked)~.uc-bar>.uc-top{transform-origin:top right;transform:translateY(-25%) rotate(-45deg)}.uc-inp:not(:checked)~.uc-bar>.uc-mid{transform:translateX(-50%);opacity:0}.uc-inp:not(:checked)~.uc-bar>.uc-bot{transform-origin:bottom right;transform:translateY(25%) rotate(45deg)}
+.dark .uc-menu{background:#13223a;color:#dbe7f7}.dark #lang option{background:#13223a}
+.uv-title span .uv-eur{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;color:#fff;font-size:16px}
+.leg{flex-wrap:wrap}.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}.kp div{border-top:1px solid #34507a;padding-top:6px;font-size:12px;color:#90a8cc}.kp strong{display:block;font-size:16px;color:#e8eef6}
+body{padding-top:54px}
+.dark{color-scheme:dark}.dark body{background:#0b1423;color:#dbe7f7}
+.dark main .c,.dark .uv-card,.dark .ed{background:#13223a;border-color:#263d61;color:#dbe7f7}.dark main #chart{background:#101d33!important}
+.dark main input,.dark main select,.dark main button:not(.p):not(.sg-btn):not(.ph),.dark main .ch,.dark .ed button:not(.p),.dark .ph{background:#1a2d4b;border-color:#34507a;color:#dbe7f7}
+.dark .uv-title-text,.dark .uv-data p{color:#dbe7f7}.dark .uv-range{background-color:#263d61}.dark small,.dark main th{color:#90a8cc}
+.dark main h2,.dark main td,.dark main th,.dark main .it{border-color:#263d61}.dark tbody tr:hover{background:#1a2d4b}
+main #chart{padding:20px}.gh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.gh b{font-size:22px}
+#chart .leg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 18px}#chart .leg button{text-align:left;background:#1b3050;color:#e8eef6;border-style:solid;border-width:0 0 0 4px;padding:10px 12px;font-weight:500}#chart .leg strong{font-size:19px;margin-top:2px}
+#chart polyline{stroke-linejoin:round;stroke-linecap:round}#chart svg line{stroke-opacity:.7}
+#chart .kp{gap:10px;margin:14px 0 12px}#chart .kp div{border:0;background:#1b3050;border-radius:8px;padding:10px 12px}
+@media(max-width:600px){#chart .leg{grid-template-columns:1fr 1fr}}
+main{zoom:.84}#bar{display:flex;gap:8px}.pop{border:0;border-radius:14px;padding:18px;width:min(380px,94vw);background:#fff;color:#16304f}.pop::backdrop{background:#0007}.pop h2{margin:0 0 10px}.pop p{margin:12px 0 6px;font-weight:600}.pop form{display:flex;flex-wrap:wrap;gap:8px}.pop>form:last-child{margin-top:14px;justify-content:flex-end}.pop input,.pop select{max-width:100%}.pop button{cursor:pointer}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.sw button{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #c3d4ea;padding:0}.cg{display:grid;grid-template-columns:1fr 1fr;gap:8px}#p-w{width:100%}#p-reset{display:block;margin-top:12px}.pop input[type=color]{width:44px;height:30px;padding:3px;cursor:pointer;vertical-align:middle}
+.dark .pop{background:#13223a;color:#dbe7f7}.dark .pop input:not([type=color]),.dark .pop select,.dark .pop button:not(.p):not([data-c]){background:#1a2d4b;color:#dbe7f7;border-color:#34507a}
+#cbtn{width:2.5rem;height:2.5rem;border:0;border-radius:10px;background:var(--ac);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}#cbtn svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+#bar .uc-inp:not(:checked)~.uc-menu .uc-item:nth-child(6){transition:transform .4s 1.15s,opacity .4s 1.15s}
+html:not(.dark) body{background:color-mix(in srgb,var(--ac) 8%,#fff)}html:not(.dark) main .c{border-color:color-mix(in srgb,var(--ac) 22%,#fff)}
+main #chart{background:var(--chbg)!important;color:var(--chtx)}
+#chart .leg{display:flex;flex-wrap:wrap;gap:4px 26px;margin:10px 0 14px}#chart .leg button,.dark #chart .leg button{flex:none;background:none!important;border:0!important;padding:0;color:var(--chtx)!important;text-align:left;font-weight:400}#chart .leg strong{font-size:18px;font-weight:600}
+#chart .kp div{background:var(--chbox);color:var(--chmu)}#chart .kp strong{color:var(--chtx)}
+main #range{appearance:none;-webkit-appearance:none;padding:9px 40px 9px 16px;border-radius:999px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237c93b5' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center}
+#calc{flex-direction:column}#calc label{display:block}#calc input{display:block;width:100%}#res{display:block;font-size:32px;font-weight:700;color:var(--ac)}.dark #res{color:#dbe7f7}
+#chart .kp div,#chart .kp strong{color:var(--kpt,var(--chtx))}
+.cc main .c:not(#chart),.cc .uv-card{background:var(--card)!important;color:var(--ctx)}.cc main .c:not(#chart) :is(h2,small,th,td,b,.uv-title-text),.cc .uv-data p{color:var(--ctx)!important}.cc tbody tr:hover{background:transparent}
+#bar .uc-inp:not(:checked)~.uc-menu .uc-item:nth-child(7){transition:transform .4s 1.3s,opacity .4s 1.3s}#bar .uc-inp:not(:checked)~.uc-menu .uc-item:nth-child(8){transition:transform .4s 1.45s,opacity .4s 1.45s}
+#edf{flex-direction:column}#edf label{display:block}#edf input{display:block;width:100%}
+</style></head><body><header id="bar"><button id="cbtn" aria-label="Calculadora" title="Calculadora"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg></button><!-- From Uiverse.io by jerome_5148 - https://uiverse.io/jerome_5148/sweet-dolphin-69
+MIT License, Copyright (c) pathikcomp (pathik), jerome_5148 (Jerome Perera) -->
+<label class="uc-wrap"><input type="checkbox" checked class="uc-inp" id="menu" aria-label="Menú"><div class="uc-bar"><span class="uc-top uc-line"></span><span class="uc-mid uc-line"></span><span class="uc-bot uc-line"></span></div>
+<section class="uc-menu"><button class="uc-item" data-go="sum">Resumen</button><button class="uc-item" data-go="chart">Gráfico</button><button class="uc-item" data-go="list">Mis prendas</button><div class="uc-item"><select id="lang" aria-label="Idioma"><option value="es">Castellano</option><option value="ca">Català</option><option value="en">English</option></select></div><button class="uc-item" id="custom">Personalizar</button><button class="uc-item" id="bk">Guardar copia</button><button class="uc-item" id="rs">Recuperar copia</button><button class="uc-item" id="dark">Modo oscuro</button></section></label></header><main>
+
+<!-- From Uiverse.io by icochran10 - https://uiverse.io/icochran10/shy-sheep-51
+MIT License, Copyright (c) Yaya12085 (Yaya Mohamed), icochran10 -->
+<div class="uv-card"><div class="uv-title"><span><i class="uv-eur">€</i></span>
+<p class="uv-title-text" id="uvc">0 ventas</p><p class="uv-percent" id="uvp"><svg id="uva" viewBox="0 0 1792 1792" fill="currentColor" height="20" width="20"><path d="M1408 1216q0 26-19 45t-45 19h-896q-26 0-45-19t-19-45 19-45l448-448q19-19 45-19t45 19l448 448q19 19 19 45z"></path></svg><span id="uvt" style="all:unset"></span></p></div>
+<div class="uv-data"><p id="uvn">0 €</p><div class="uv-range"><div class="uv-fill" id="uvf"></div></div></div></div>
+<div class="g" id="sum"></div>
+<div class="c"><h2>Objetivo del mes</h2><progress id="prog" max="1" value="0" style="width:100%;accent-color:var(--ac)"></progress><p id="goaltx"></p><input id="goal" type="number" min="0" placeholder="Objetivo €"><p><small id="best"></small></p></div>
+<p><select id="range" aria-label="Meses del gráfico"><option value="6">Últimos 6 meses</option><option value="12">Últimos 12 meses</option></select></p>
+<div class="c" id="chart" style="background:#14263f;color:#e8eef6"></div>
+<div class="c"><h2>Detalle por mes</h2><div id="tab"></div></div>
+<div class="c"><h2>Nueva prenda</h2><form id="add"><input name="name" placeholder="Prenda" required><input name="buy" type="number" min="0" step="0.01" placeholder="Me costó €" required><label><small>Foto </small><input type="file" name="foto" accept="image/*"></label><button class="p" disabled id="go">Añadir</button></form></div>
+<div class="c"><h2>Mis prendas</h2><div id="list">Cargando…</div></div>
+<small id="mode"></small>
+</main>
+<dialog class="pop" id="edi"><h2>Editar datos</h2><form id="edf"><label>Prenda<input name="n" required></label><label>Me costó €<input name="b" type="number" min="0" step="0.01" required></label><label>Fecha de compra<input name="d" type="date" required></label><label>Vendida por € (vacío si no está vendida)<input name="v" type="number" min="0" step="0.01"></label><label>Fecha de venta<input name="sd" type="date"></label><button class="p">Guardar</button><button type="button" id="edx">Cancelar</button></form></dialog>
+<input type="file" id="rsf" accept=".json" hidden>
+<dialog class="pop" id="calcd"><h2>Calculadora</h2><form id="calc" onsubmit="return false"><label>Me costó €<input name="c" type="number" min="0" step="0.01"></label><label>La vendo por €<input name="v" type="number" min="0" step="0.01"></label></form><p>Ganancia</p><output id="res">0,00 €</output><form method="dialog"><button class="p">Cerrar</button></form></dialog>
+<dialog class="pop" id="cust"><h2>Personalizar</h2><p>Color de la app</p><div class="sw" id="sw"></div><label>Otro color <input type="color" id="p-ac"></label>
+<p>Fondo del gráfico</p><select id="p-bg"><option value="0">Noche</option><option value="1">Negro</option><option value="2">Claro</option><option value="3">Grafito</option><option value="4">Bosque</option><option value="5">Ciruela</option></select>
+<label>Color del recuadro <input type="color" id="p-box"></label><label>Cajas bajo el gráfico <input type="color" id="p-kp"></label><br><label>Resto de recuadros <input type="color" id="p-card"></label><p>Colores del gráfico</p><div class="cg"><label><input type="color" id="p-0"> Ganancia</label><label><input type="color" id="p-1"> Ingresos</label><label><input type="color" id="p-2"> Coste</label><label><input type="color" id="p-3"> Acumulado</label></div>
+<p>Grosor de línea</p><input type="range" id="p-w" min="1" max="5" step="0.5">
+<label><input type="checkbox" id="p-fill"> Sombra bajo la ganancia</label><button id="p-reset">Restablecer</button><form method="dialog"><button class="p">Cerrar</button></form></dialog>
+
+<script>
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),n=v=>+v||0,eur=v=>n(v).toLocaleString('es-ES',{style:'currency',currency:'EUR'}),today=()=>new Date().toLocaleDateString('sv');
+let items=[],col,selling,range=6,q='',show='all',goal=0,sel=-1,open=null,off={};
+try{goal=+localStorage.goal||0}catch(e){}
+const DEF={ac:'#3565a5',bg:'0',s:['#3b82f6','#93c5fd','#f4a6a6','#c7dcf5'],w:2,fill:true};
+let pref=JSON.parse(JSON.stringify(DEF));try{Object.assign(pref,JSON.parse(localStorage.pref||'{}'))}catch(e){}
+const BG=[['#14263f','#e8eef6','#90a8cc','#263d61','#1b3050'],['#08080a','#f2f2f2','#9a9aa3','#232327','#151518'],['#ffffff','#1c2733','#64748b','#e2e8f0','#f3f6fa'],['#2b2f36','#f1f3f5','#a7afbb','#40464f','#353a42'],['#10271f','#e7f5ee','#8fb5a3','#1f4235','#17352a'],['#2a1733','#f6eafb','#bb9cc9','#432850','#37203f']];
+const theme=()=>{const r=document.documentElement.style,c=BG[pref.bg]||BG[0];r.setProperty('--ac',pref.ac);let k2=c;if(pref.box){const x=parseInt(pref.box.slice(1),16),claro=(x>>16)*.3+(x>>8&255)*.59+(x&255)*.11>150;k2=[pref.box,...(claro?BG[2]:BG[0]).slice(1)]}$('#p-box').value=k2[0];['--chbg','--chtx','--chmu','--chln','--chbox'].forEach((k,i)=>r.setProperty(k,k2[i]));const tinta=h=>{const x=parseInt(h.slice(1),16);return(x>>16)*.3+(x>>8&255)*.59+(x&255)*.11>150?'#16304f':'#f1f5fb'};
+if(pref.kp){r.setProperty('--chbox',pref.kp);r.setProperty('--kpt',tinta(pref.kp))}else r.removeProperty('--kpt');
+document.documentElement.classList.toggle('cc',!!pref.card);if(pref.card){r.setProperty('--card',pref.card);r.setProperty('--ctx',tinta(pref.card))}
+$('#p-kp').value=pref.kp||k2[4];$('#p-card').value=pref.card||'#f4f8fd';$('#p-ac').value=pref.ac;$('#p-bg').value=pref.bg;pref.s.forEach((v,i)=>$('#p-'+i).value=v);$('#p-w').value=pref.w;$('#p-fill').checked=pref.fill};
+const keep=()=>{try{localStorage.pref=JSON.stringify(pref)}catch(e){}theme();render()};
+$('#sw').innerHTML=['#3565a5','#0f766e','#2f7d4f','#6d4fc2','#b83b73','#c2414b','#b4630f','#47566b','#111827'].map(c=>`<button data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('');
+$('#cust').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){pref.ac=b.dataset.c;keep()}if(b.id=='p-reset'){pref=JSON.parse(JSON.stringify(DEF));keep()}});
+$('#cust').addEventListener('input',e=>{const t=e.target,k=t.id.slice(2);if(!t.id.startsWith('p-'))return;if(k=='fill')pref.fill=t.checked;else if(k=='w')pref.w=+t.value;else if(k=='ac'||k=='box'||k=='kp'||k=='card')pref[k]=t.value;else if(k=='bg'){pref.bg=t.value;pref.box=''}else pref.s[+k]=t.value;keep()});
+theme();
+const backup=async()=>{let lang='es',dark='';try{lang=localStorage.lang||'es';dark=localStorage.dark||''}catch(e){}const data=JSON.stringify({items,goal,pref,lang,dark}),filename='copia-mis-ventas-'+today()+'.json';try{const d=await window.claude?.use('downloads');if(d)return await d.save({filename,data});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}catch(e){$('#mode').textContent='No se ha descargado la copia.'}};
+const hex=v=>/^#[0-9a-f]{6}$/i.test(v),str=v=>String(v??'');
+const limpia=p=>{const r=JSON.parse(JSON.stringify(DEF));if(!p||typeof p!='object')return r;for(const k of ['ac','box','kp','card'])if(hex(p[k]))r[k]=p[k];if(BG[p.bg])r.bg=str(p.bg);if(Array.isArray(p.s)&&p.s.length==4&&p.s.every(hex))r.s=p.s;if(+p.w>=1&&+p.w<=5)r.w=+p.w;if(typeof p.fill=='boolean')r.fill=p.fill;return r};
+$('#rsf').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;let x,list;try{x=JSON.parse(await file.text());if(!Array.isArray(x.items))throw 0;list=x.items.filter(i=>i&&/^[\w-]+$/.test(i.id)&&i.id!='cfg').map(i=>({...i,name:str(i.name),date:str(i.date),sdate:str(i.sdate),img:str(i.img).startsWith('data:image/jpeg')?i.img:''}))}catch(z){$('#mode').textContent='Ese archivo no es una copia válida.';return}
+let ok=true;for(const i of list)ok=await put(i)&&ok;
+if(+x.goal>0){goal=+x.goal;$('#goal').value=goal;try{localStorage.goal=goal}catch(z){}}
+if(x.pref){pref=limpia(x.pref);keep()}
+if(x.lang){try{localStorage.lang=['es','ca','en'].includes(x.lang)?x.lang:'es';localStorage.dark=x.dark=='1'?'1':''}catch(z){}dispatchEvent(new Event('ajustes'))}
+render();if(ok)$('#mode').textContent='Copia recuperada.'};
+$('#edx').onclick=()=>$('#edi').close();
+$('#edf').onsubmit=e=>{e.preventDefault();const f=e.target,i=items.find(x=>x.id==f.dataset.id),v=f.v.value;if(!i)return $('#edi').close();$('#edi').close();put({...i,name:f.n.value,buy:f.b.value,extra:'',date:f.d.value,status:v===''?'Disponible':'Vendido',sale:v,sdate:v===''?'':f.sd.value||today()})};
+const days=i=>Math.max(0,Math.round((new Date(today())-new Date(i.date||today()))/864e5));
+const sold=i=>i.status=='Vendido',cost=i=>n(i.buy)+n(i.extra),gain=i=>n(i.sale)-cost(i);
+function render(){
+const all=items.filter(i=>!i.demo),S=all.filter(sold),m={};
+S.forEach(i=>{const k=(i.sdate||today()).slice(0,7);m[k]=(m[k]||0)+gain(i)});
+const mk=today().slice(0,7),hoy=new Date(),pm=new Date(hoy.getFullYear(),hoy.getMonth()-1,15).toLocaleDateString('sv').slice(0,7),mes0=m[mk]||0,df=mes0-(m[pm]||0),num=S.filter(i=>String(i.sdate).slice(0,7)==mk).length;
+$('#uvc').textContent=num+(num==1?' venta':' ventas');
+$('#uvn').textContent=eur(mes0);
+$('#uvp').style.color=df<0?'#6b85ab':'var(--ac)';
+$('#uva').style.transform=df<0?'rotate(180deg)':'';
+$('#uvt').textContent=eur(Math.abs(df));
+$('#uvf').style.width=(goal?Math.max(0,Math.min(1,mes0/goal))*100:0)+'%';
+const card=(t,v)=>`<div class="c"><small>${t}</small><b>${v}</b></div>`;
+$('#sum').innerHTML=card('Ganado este mes',eur(m[today().slice(0,7)]))+card('Total ingresado',eur(S.reduce((t,i)=>t+n(i.sale),0)))+card('Total invertido',eur(all.reduce((t,i)=>t+cost(i),0)))+card('Ganado en total',eur(S.reduce((t,i)=>t+gain(i),0)))+card('Sin vender (lo que costó)',eur(all.filter(i=>!sold(i)).reduce((t,i)=>t+cost(i),0)))+card('Prendas vendidas',S.length)+card('Prendas sin vender',all.length-S.length)+card('Ganancia media por venta',eur(S.length?S.reduce((t,i)=>t+gain(i),0)/S.length:0));
+const d=new Date(),months=Array.from({length:range},(_,j)=>range-1-j).map(a=>{const k=new Date(d.getFullYear(),d.getMonth()-a,15).toLocaleDateString('sv').slice(0,7);return[k,m[k]||0]}),max=Math.max(100,...months.map(x=>Math.abs(x[1])));
+const mes=k=>new Date(k+'-15').toLocaleDateString(window.loc||'es-ES',{month:'short'});
+const delMes=k=>S.filter(i=>(i.sdate||today()).slice(0,7)==k);
+let acc=S.filter(i=>(i.sdate||today()).slice(0,7)<months[0][0]).reduce((t,i)=>t+gain(i),0);
+const W=Math.max(300,$('#chart').clientWidth-34),H=W>600?360:220;
+const ing=months.map(([k])=>delMes(k).reduce((t,i)=>t+n(i.sale),0)),cos=months.map(([k])=>delMes(k).reduce((t,i)=>t+cost(i),0)),cnt=months.map(([k])=>delMes(k).length),gan=months.map(x=>x[1]);
+const serie=[['Ganancia',pref.s[0],gan],['Ingresos',pref.s[1],ing],['Coste',pref.s[2],cos],['Acumulado',pref.s[3],months.map(([k,v])=>acc+=v)]];
+const vis=serie.filter(x=>!off[x[0]]),all2=vis.flatMap(x=>x[2]),lo=Math.min(0,...all2),hi=Math.max(10,...all2)*1.1,N=months.length,j0=sel>=0&&sel<N?sel:N-1,X=j=>16+j*(W-72)/(N-1),Y=v=>14+(hi-v)/(hi-lo)*(H-62);
+const sum=a=>a.reduce((t,v)=>t+v,0),media=sum(gan)/N,mejor=gan.indexOf(Math.max(...gan)),dif=j0?gan[j0]-gan[j0-1]:0;
+const kp=a=>'<div class="kp">'+a.map(([t,v])=>`<div>${t}<strong>${v}</strong></div>`).join('')+'</div>';
+$('#chart').innerHTML=`<div class="gh"><b>${j0==N-1?new Date().toLocaleDateString(window.loc||'es-ES',{day:'numeric',month:'long'}):mes(months[j0][0])}</b> ${cnt[j0]} ${cnt[j0]==1?'venta':'ventas'} · <span style="color:${dif<0?'#8aa4c8':'#60a5fa'}">${dif<0?'▼':'▲'} ${eur(Math.abs(dif))}</span></div><div class="leg">${serie.map(([t,c,v])=>`<button data-s="${t}" style="border-color:${c};opacity:${off[t]?.4:1}"><span style="color:${c}">●</span> ${t}<strong>${eur(v[j0])}</strong></button>`).join('')}</div>
+<svg viewBox="0 0 ${W} ${H}">${[0,1,2,3,4].map(g=>{const v=lo+(hi-lo)*g/4;return `<line x1="0" x2="${W-48}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--chln)"/><text x="${W-2}" y="${Y(v)+3}" text-anchor="end" style="fill:var(--chmu)">${Math.round(v)}€</text>`}).join('')}
+<line x1="${X(j0)}" x2="${X(j0)}" y1="8" y2="${H-42}" style="stroke:var(--chmu)" stroke-dasharray="3 3"/>
+<line x1="0" x2="${W-48}" y1="${Y(media)}" y2="${Y(media)}" stroke="#60a5fa" stroke-width="1" stroke-dasharray="7 5"/>
+${vis.map(([t,c,v])=>`${t=='Ganancia'&&pref.fill?`<polygon points="${X(0)},${Y(0)} ${v.map((y,j)=>X(j)+','+Y(y)).join(' ')} ${X(N-1)},${Y(0)}" fill="${c}" opacity=".15"/>`:''}<polyline points="${v.map((y,j)=>X(j)+','+Y(y)).join(' ')}" fill="none" stroke="${c}" stroke-width="${t=='Ganancia'?pref.w+1:pref.w}"/>${v.map((y,j)=>`<circle cx="${X(j)}" cy="${Y(y)}" r="${j==j0?4.5:2.5}" fill="${c}"><title>${mes(months[j][0])}: ${eur(y)}</title></circle>`).join('')}`).join('')}
+${months.map(([k],j)=>`<text x="${X(j)}" y="${H-24}" text-anchor="middle" style="fill:var(--chtx);font-size:10px">${j==N-1?new Date().getDate()+' ':''}${mes(k)}</text><text x="${X(j)}" y="${H-10}" text-anchor="middle" style="fill:var(--chmu);font-size:10px">${cnt[j]} v.</text><rect data-j="${j}" x="${X(j)-(W-72)/(N-1)/2}" y="0" width="${(W-72)/(N-1)}" height="${H}" fill="transparent"/>`).join('')}</svg>
+${kp([['Total del periodo',eur(sum(gan))],['Media por mes',eur(media)],['Mejor mes',gan[mejor]>0?mes(months[mejor][0])+' · '+eur(gan[mejor]):'—'],['Ventas del periodo',sum(cnt)],['Ganancia media por venta',eur(sum(cnt)?sum(gan)/sum(cnt):0)]])}
+<small style="color:var(--chmu)">Línea discontinua: media de ganancia. Toca un mes para ver sus datos y un color para ocultarlo.</small>`;
+const now=m[today().slice(0,7)]||0,best=S.slice().sort((a,b)=>gain(b)-gain(a))[0];
+$('#goaltx').textContent=goal?`${eur(now)} de ${eur(goal)} (${Math.max(0,Math.round(now/goal*100))} %)${now>=goal?' ¡Conseguido!':''}`:'Pon cuánto quieres ganar este mes.';
+$('#prog').value=goal?Math.max(0,Math.min(1,now/goal)):0;
+$('#best').textContent=best?`Mejor venta: ${best.name}, ${eur(gain(best))} de ganancia.`:'';
+$('#tab').innerHTML='<table><tr><th>Mes</th><th>Ventas</th><th>Ingresos</th><th>Ganancia</th><th>Acumulado</th></tr>'+months.slice().reverse().map(([k,v])=>{const s=S.filter(i=>(i.sdate||today()).slice(0,7)==k);return `<tr><td>${mes(k)}</td><td>${s.length}</td><td>${eur(s.reduce((t,i)=>t+n(i.sale),0))}</td><td>${eur(v)}</td><td>${eur(S.filter(i=>(i.sdate||today()).slice(0,7)<=k).reduce((t,i)=>t+gain(i),0))}</td></tr>`}).join('')+'</table>';
+if(selling&&$('#price'))return;
+$('#list').innerHTML=all.filter(i=>String(i.name).toLowerCase().includes(q)&&(show=='all'||sold(i)==(show=='sold'))).sort((a,b)=>String(b.id).localeCompare(a.id)).map(i=>`<div class="it" data-id="${E(i.id)}">${String(i.img).startsWith('data:image/')?`<button type="button" class="ph" data-a="ph" aria-label="Opciones de ${E(i.name)}"><img alt="${E(i.name)}" src="${E(i.img)}"></button>`:`<label class="ph" title="Poner foto">+ Foto<input type="file" accept="image/*" aria-label="Foto de ${E(i.name)}"></label>`}<span>${E(i.name)}<br><small>${!sold(i)&&days(i)>=30?`⏳ Lleva ${days(i)} días, prueba a bajar el precio · `:''}Costó ${eur(cost(i))}${sold(i)?` · vendida por ${eur(i.sale)} · ganancia ${eur(gain(i))} · el ${E(i.sdate)}`:` · comprada el ${E(i.date)}`}</small></span>${selling==i.id?'<input id="price" type="number" min="0" step="0.01" placeholder="Vendida por €"><button class="p" data-a="ok">Guardar</button><button data-a="no">Cancelar</button>':`<button data-a="${sold(i)?'undo':'sell'}" class="${sold(i)?'sg-btn':''}">${sold(i)?'Vendida':'Marcar vendida'}</button>${!String(i.img).startsWith('data:image/')?'<button data-a="ed">Editar datos</button><button data-a="del">Borrar</button>':open==i.id?'<button data-a="img">Editar foto</button><label class="ch">Cambiar foto<input type="file" accept="image/*" hidden></label><button data-a="ed">Editar datos</button><button data-a="del">Borrar</button>':''}`}</div>`).join('')||'<small>No hay prendas aquí.</small>'}
+function local(){localStorage.ros=JSON.stringify({items})}
+const leer=()=>{try{const x=JSON.parse(localStorage.ros||'{}').items;return Array.isArray(x)?x:[]}catch(e){try{localStorage.ros_roto=localStorage.ros}catch(z){}return[]}};
+addEventListener('storage',e=>{if(col)return;if(e.key=='ros'){items=leer();render()}if(e.key=='goal'){goal=+e.newValue||0;$('#goal').value=goal||'';render()}});
+const alertar=()=>$('#mode').textContent='No se ha podido guardar. Vuelve a intentarlo.';
+async function put(i){const k=items.findIndex(x=>x.id==i.id);k<0?items.push(i):items[k]=i;render();try{col?await col.doc(i.id).set(i):local();return true}catch(e){alertar();return false}}
+$('#goal').value=goal||'';
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='q')q=t.value.toLowerCase();else if(t.id=='show')show=t.value;else if(t.id=='range')range=+t.value;else if(t.id=='goal'){goal=+t.value;try{localStorage.goal=goal}catch(x){}}else return;render()});
+$('#calc').oninput=e=>{const f=e.currentTarget;$('#res').textContent=eur(f.v.value===''?0:n(f.v.value)-n(f.c.value))};
+$('#chart').onclick=e=>{const b=e.target.closest('[data-s]');if(b)off[b.dataset.s]=!off[b.dataset.s];else if(e.target.dataset.j)sel=+e.target.dataset.j;else return;render()};
+addEventListener('resize',render);
+const edit=(src,name)=>new Promise((ok,no)=>{const im=new Image;im.onerror=no;im.onload=()=>{const d=document.createElement('dialog');d.className='ed';d.innerHTML='<b></b><canvas width="480" height="480"></canvas><small>Arrastra la foto para centrarla.</small><label>Zoom <input type="range" min="0.5" max="3" step="0.01" value="1"></label><div><button data-r="-1">↺ Girar</button><button data-r="1">↻ Girar</button></div><div><button data-x>Cancelar</button><button class="p" data-ok>Guardar</button></div>';document.body.append(d);d.querySelector('b').textContent=name||'Foto';
+const c=d.querySelector('canvas'),g=c.getContext('2d'),z=d.querySelector('input');let r=0,x=0,y=0,last;
+const draw=()=>{const k=480/Math.min(im.width,im.height)*z.value;g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.fillRect(0,0,480,480);g.translate(240+x,240+y);g.rotate(r*Math.PI/2);g.scale(k,k);g.drawImage(im,-im.width/2,-im.height/2)};
+const end=v=>{d.remove();ok(v)};z.oninput=draw;d.oncancel=()=>end('');
+c.onpointerdown=e=>{last=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>last=null;c.onpointermove=e=>{if(!last)return;const q=480/c.clientWidth;x+=(e.clientX-last[0])*q;y+=(e.clientY-last[1])*q;last=[e.clientX,e.clientY];draw()};
+d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r){r=(r+ +b.dataset.r+4)%4;draw()}else if('x' in b.dataset)end('');else{const o=document.createElement('canvas');o.width=o.height=240;o.getContext('2d').drawImage(c,0,0,240,240);end(o.toDataURL('image/jpeg',.8))}};
+draw();d.showModal()};im.src=src});
+const foto=async(file,name)=>{if(!file)return'';const u=URL.createObjectURL(file);try{return await edit(u,name)}catch(e){$('#mode').textContent='No se ha podido leer la foto. Prueba con un JPG o PNG.';return''}finally{URL.revokeObjectURL(u)}};
+$('#add').onsubmit=async e=>{e.preventDefault();const f=e.target,d={id:'i'+Date.now(),name:f.name.value,buy:f.buy.value,date:today(),status:'Disponible'},file=f.foto.files[0];f.reset();d.img=await foto(file,d.name);put(d)};
+$('#list').onchange=async e=>{const t=e.target;if(t.type!='file'||!t.files[0])return;const id=t.closest('.it').dataset.id,img=await foto(t.files[0],items.find(x=>x.id==id)?.name),i=items.find(x=>x.id==id);if(img&&i)put({...i,img})};
+$('#list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.it').dataset.id,i=items.find(x=>x.id==id),a=b.dataset.a;
+if(a=='sell'){selling=null;render();selling=id;render();$('#price').focus()}
+if(a=='no'){selling=null;render()}
+if(a=='ok'){const v=$('#price').value;if(v===''||v<0)return $('#price').focus();selling=null;put({...i,status:'Vendido',sale:v,sdate:today()})}
+if(a=='undo'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Quitar venta?';return}put({...i,status:'Disponible',sale:'',sdate:''})}
+if(a=='ph'){open=open==id?null:id;render()}
+if(a=='img'){const v=await edit(i.img,i.name),now=items.find(x=>x.id==id);if(v&&now)put({...now,img:v})}
+if(a=='ed'){const f=$('#edf');f.dataset.id=id;f.n.value=i.name;f.b.value=cost(i);f.d.value=i.date||today();f.v.value=sold(i)?i.sale:'';f.sd.value=i.sdate||'';$('#edi').showModal()}
+if(a=='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';return}items=items.filter(x=>x.id!=id);render();try{col?await col.doc(id).delete():local()}catch(x){alertar()}}};
+(async()=>{const use=async k=>{try{return await window.claude?.use(k)}catch(e){return null}};
+const [db,user]=await Promise.all([use('db'),use('user')]),uid=db&&await user?.id();
+if(uid){col=db.collection('data/users/'+uid);col.onSnapshot(q=>{items=q.docs.filter(d=>d.id!='cfg').map(d=>({...d.data()}));$('#go').disabled=false;$('#mode').textContent='Guardado en tu cuenta.';render()},()=>$('#list').textContent='No se han podido cargar tus prendas. Recarga la página.')}
+else{items=leer();$('#go').disabled=false;$('#mode').textContent='Guardado solo en este navegador.';render()}})();
+</script><script>
+(()=>{const T=`Editar datos|Editar dades|Edit details
+Fecha de compra|Data de compra|Purchase date
+Vendida por € (vacío si no está vendida)|Venuda per € (buit si no s’ha venut)|Sold for € (empty if unsold)
+Fecha de venta|Data de venda|Sale date
+Guardar copia|Desar còpia|Save backup
+Recuperar copia|Recuperar còpia|Restore backup
+Copia recuperada.|Còpia recuperada.|Backup restored.
+Cajas bajo el gráfico|Caixes sota el gràfic|Boxes under the chart
+Resto de recuadros|Resta de requadres|Other boxes
+La vendo por €|La venc per €|Selling price €
+Color del recuadro|Color del requadre|Box colour
+Me costó €|M’ha costat €|Cost €
+Personalizar|Personalitzar|Customise
+Color de la app|Color de l’app|App colour
+Otro color|Un altre color|Other colour
+Fondo del gráfico|Fons del gràfic|Chart background
+Colores del gráfico|Colors del gràfic|Chart colours
+Grosor de línea|Gruix de línia|Line width
+Sombra bajo la ganancia|Ombra sota el guany|Shade under profit
+Restablecer|Restablir|Reset
+Cerrar|Tancar|Close
+Noche|Nit|Night
+Negro|Negre|Black
+Claro|Clar|Light
+Grafito|Grafit|Graphite
+Bosque|Bosc|Forest
+Ciruela|Pruna|Plum
+Coste|Cost|Cost
+Ventas|Vendes|Sales
+Ventas del periodo|Vendes del període|Sales in period
+Coste|Cost|Cost
+Total del periodo|Total del període|Period total
+Media por mes|Mitjana per mes|Monthly average
+Mejor mes|Millor mes|Best month
+Línea discontinua: media de ganancia.|Línia discontínua: mitjana de guany.|Dashed line: average profit.
+Menú|Menú|Menu
+Resumen|Resum|Summary
+Gráfico|Gràfic|Chart
+Mis prendas|Les meves peces|My items
+Modo oscuro|Mode fosc|Dark mode
+Modo claro|Mode clar|Light mode
+venta|venda|sale
+ventas|vendes|sales
+Ganado este mes|Guanyat aquest mes|Earned this month
+Ganado en total|Guanyat en total|Total earned
+Sin vender (lo que costó)|Sense vendre (cost)|Unsold (cost)
+Total ingresado|Total ingressat|Total income
+Total invertido|Total invertit|Total invested
+Prendas vendidas|Peces venudes|Items sold
+Prendas sin vender|Peces sense vendre|Unsold items
+Ganancia media por venta|Guany mitjà per venda|Average profit per sale
+Objetivo del mes|Objectiu del mes|Monthly goal
+Pon cuánto quieres ganar este mes.|Posa quant vols guanyar aquest mes.|Set how much you want to earn this month.
+¡Conseguido!|Aconseguit!|Reached!
+Objetivo €|Objectiu €|Goal €
+Mejor venta:|Millor venda:|Best sale:
+€ de ganancia|€ de guany|€ profit
+€ de |€ de |€ of 
+Últimos 6 meses|Últims 6 mesos|Last 6 months
+Últimos 12 meses|Últims 12 mesos|Last 12 months
+Ganancia|Guany|Profit
+Ingresos|Ingressos|Income
+Acumulado|Acumulat|Cumulative
+vendidas|venudes|sold
+Toca un mes para ver sus datos y un color para ocultarlo.|Toca un mes per veure les dades i un color per amagar-lo.|Tap a month for details, a colour to hide it.
+Detalle por mes|Detall per mes|Monthly detail
+Mes|Mes|Month
+Vendidas|Venudes|Sold
+Por venta|Per venda|Per sale
+Calculadora|Calculadora|Calculator
+Me costó €|M’ha costat €|Cost €
+Gastos €|Despeses €|Expenses €
+Precio u oferta €|Preu o oferta €|Price or offer €
+Escribe los precios para ver el resultado.|Escriu els preus per veure el resultat.|Enter prices to see the result.
+Con este precio pierdes dinero.|Amb aquest preu perds diners.|You lose money at this price.
+Mínimo para no perder:|Mínim per no perdre:|Break-even:
+Para ganar un 50 % sobre el coste:|Per guanyar un 50 % sobre el cost:|To earn 50% on cost:
+Nueva prenda|Peça nova|New item
+Prenda|Peça|Item
+Foto|Foto|Photo
+Añadir|Afegir|Add
+Buscar prenda|Cercar peça|Search item
+Todas|Totes|All
+Sin vender|Sense vendre|Unsold
+Cargando…|Carregant…|Loading…
+Lleva|Fa|Listed for
+días, prueba a bajar el precio|dies, prova d’abaixar el preu|days, try lowering the price
+Costó|Cost|Cost
+vendida por|venuda per|sold for
+ganancia|guany|profit
+· el|· el|· on
+comprada el|comprada el|bought on
+Vendida|Venuda|Sold
+Marcar vendida|Marcar venuda|Mark as sold
+Vendida por €|Venuda per €|Sold for €
+Guardar|Desar|Save
+Cancelar|Cancel·lar|Cancel
+Borrar|Esborrar|Delete
+¿Seguro?|Segur?|Sure?
+¿Quitar venta?|Treure la venda?|Undo sale?
+Editar foto|Editar foto|Edit photo
+Cambiar foto|Canviar foto|Change photo
+No hay prendas aquí.|No hi ha peces aquí.|No items here.
+Arrastra la foto para centrarla.|Arrossega la foto per centrar-la.|Drag the photo to centre it.
+Girar|Girar|Rotate
+Guardado en tu cuenta.|Desat al teu compte.|Saved to your account.
+Guardado solo en este navegador.|Desat només en aquest navegador.|Saved in this browser only.
+No se ha podido guardar. Vuelve a intentarlo.|No s’ha pogut desar. Torna-ho a provar.|Could not save. Try again.
+No se han podido cargar tus prendas. Recarga la página.|No s’han pogut carregar les peces. Recarrega la pàgina.|Could not load your items. Reload the page.
+No se ha podido leer la foto. Prueba con un JPG o PNG.|No s’ha pogut llegir la foto. Prova amb JPG o PNG.|Could not read the photo. Try JPG or PNG.`.split('\n').map(l=>l.split('|'));
+const map=new Map(T.map(r=>[r[0],r])),re=new RegExp('(?<!\\p{L})('+[...map.keys()].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(/\p{L}$/u.test(k)?'(?!\\p{L})':'')).join('|')+')','gu');
+let lang='es',dark=false;try{lang=localStorage.lang||'es';dark=localStorage.dark=='1'}catch(e){}
+const tr=t=>lang=='es'?t:t.replace(re,m=>map.get(m)[lang=='ca'?1:2]);
+const opt={subtree:true,childList:true,characterData:true};
+function apply(){obs.disconnect();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let x;
+while(x=w.nextNode()){const p=x.parentElement;if(p.matches('script,textarea,.it>span,.ed b,#lang option'))continue;if(x.nodeValue!==x._out)x._es=x.nodeValue;const o=tr(x._es);x._out=o;if(o!==x.nodeValue)x.nodeValue=o}
+document.querySelectorAll('[placeholder]').forEach(e=>{e._es??=e.placeholder;e.placeholder=tr(e._es)});obs.observe(document.body,opt)}
+const obs=new MutationObserver(apply);
+function set(){window.loc={es:'es-ES',ca:'ca-ES',en:'en-GB'}[lang];document.documentElement.lang=lang;document.documentElement.classList.toggle('dark',dark);document.querySelector('#dark').textContent=dark?'Modo claro':'Modo oscuro';document.querySelector('#lang').value=lang;try{localStorage.lang=lang;localStorage.dark=dark?'1':''}catch(e){}render();apply()}
+const menu=v=>{document.querySelector('#menu').checked=!v};
+document.addEventListener('click',e=>{if(!e.target.closest('#bar'))menu(false)});
+document.querySelector('#bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='cbtn'){menu(false);document.querySelector('#calcd').showModal()}else if(b.id=='custom'){menu(false);document.querySelector('#cust').showModal()}else if(b.id=='bk'){menu(false);backup()}else if(b.id=='rs'){menu(false);document.querySelector('#rsf').click()}else if(b.id=='dark'){dark=!dark;set()}else{menu(false);document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth',block:'center'})}};
+document.querySelector('#lang').onchange=e=>{lang=e.target.value;set()};
+addEventListener('ajustes',()=>{try{lang=localStorage.lang||'es';dark=localStorage.dark=='1'}catch(e){}set()});
+set()})();
+</script>
+</body></html>
